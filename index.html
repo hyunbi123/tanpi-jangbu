@@ -112,7 +112,7 @@
   .btn:active{background:var(--pri-soft)}
   .btn.solid{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
   .btn.solid:active{background:var(--pri-press)}
-  .btn.reset{flex:none;width:96px;font-size:16px;color:var(--ink2)}
+  .btn.reset{flex:none;width:96px;font-size:16px;color:var(--ink2);white-space:nowrap;word-break:keep-all}
   .btn.reset.wait{width:auto;flex:1;border-color:var(--short);color:var(--short);background:var(--short-bg);opacity:.75}
   .btn.reset.armed{width:auto;flex:1;border-color:var(--short);background:var(--short);color:#fff;opacity:1}
   .btn.okb{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
@@ -490,11 +490,11 @@ function allCalc(sh,treatDone){
       if(btn.dataset.st==='armed'){reset();onConfirm();return}
       if(btn.dataset.st==='wait')return;
       btn.dataset.st='wait';btn.classList.add('wait');btn.disabled=true;
-      let n=3;btn.textContent=n+'초 뒤 한 번 더 누르세요';
+      let n=3;btn.textContent=n+'초 후 다시';
       for(let i=1;i<=3;i++)armTimers.push(setTimeout(()=>{
         n=3-i;
-        if(n>0){btn.textContent=n+'초 뒤 한 번 더 누르세요';return}
-        btn.dataset.st='armed';btn.classList.remove('wait');btn.classList.add('armed');btn.disabled=false;btn.textContent='한 번 더 누르면 '+label;
+        if(n>0){btn.textContent=n+'초 후 다시';return}
+        btn.dataset.st='armed';btn.classList.remove('wait');btn.classList.add('armed');btn.disabled=false;btn.textContent='눌러서 '+label;
         armTimers.push(setTimeout(reset,5000)); // 5초 안에 안 누르면 취소
       },i*1000));
     };
