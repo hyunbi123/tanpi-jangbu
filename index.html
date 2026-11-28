@@ -641,7 +641,7 @@ function allCalc(sh,treatDone){
       '<div class="lbl" style="margin-top:0">무슨 일이 있었나요?</div><div class="chips" id="wChips">'+CHIPS.map(c=>'<button class="chip'+(e.what===c[0]?' on':'')+'" data-chip="'+c[0]+'" data-ctype="'+c[1]+'">'+c[0]+'</button>').join('')+'</div>'+
       '<input type="text" id="eWhat" placeholder="직접 입력" value="'+esc(e.what)+'" style="margin-top:8px">'+
       '<div class="grid g2" style="margin-top:10px"><label class="f"><span>수량 (발)</span><input class="num" type="number" inputmode="numeric" id="eQty" placeholder="0" value="'+esc(e.qty)+'"></label>'+
-      '<label class="f"><span>관련 인원</span><input type="text" id="eWho" placeholder="선택 사항" value="'+esc(e.who)+'"></label></div>'+
+      '<label class="f"><span>관련 인원(이름)</span><input type="text" id="eWho" placeholder="예: 일병 홍길동" value="'+esc(e.who)+'"></label></div>'+
       (cur.rounds.length>1?'<div class="lbl">해당 조</div><div class="chips">'+cur.rounds.map(x=>'<button class="chip'+(x.id===rid?' on':'')+'" data-rid="'+x.id+'">'+esc(x.name)+'</button>').join('')+'</div>':'')+
       '<div class="lbl">계산 반영</div><div id="typeBox"></div>'+
       '<label class="f" style="margin-top:10px"><span>시간</span><input type="time" id="eTime" value="'+esc(e.time)+'"></label>'+

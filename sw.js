@@ -1,6 +1,6 @@
 // 오프라인 사용을 위한 저장 파일
-// 앱을 고친 뒤 깃허브에 다시 올릴 때는 아래 버전 숫자를 하나 올려주세요 (v6 → v7)
-const CACHE = 'tanpi-v6';
+// 앱을 고친 뒤 깃허브에 다시 올릴 때는 아래 버전 숫자를 하나 올려주세요 (v7 → v8)
+const CACHE = 'tanpi-v7';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/TanpiSans.woff2'];
 
 self.addEventListener('install', e => {
