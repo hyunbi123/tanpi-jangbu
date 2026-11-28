@@ -36,6 +36,7 @@
     --c-plus:#e0301f; --c-minus:#e0301f; --c-extra:#e0301f; --c-lostShort:#ff4a33; --c-lostDone:#e0301f; --c-memo:#9a2016;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"TanpiSans",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
   button,input{font-family:inherit;letter-spacing:inherit;touch-action:manipulation}
   button{cursor:pointer;color:inherit}
@@ -43,6 +44,8 @@
   svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
   svg.s{width:16px;height:16px;stroke-width:2.6}
   .hidden{display:none!important}
+  .app{position:fixed;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column}
+  .scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 
   /* 상단 */
   .top{background:var(--surface);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
@@ -59,12 +62,13 @@
   .notice button{margin-left:auto;flex:none;border:0;background:var(--pri);color:var(--on-pri);border-radius:9px;height:36px;padding:0 12px;font-size:15px;font-weight:800}
   .notice .x{background:none;color:var(--ink2);padding:0 4px}
 
-  main{max-width:600px;margin:0 auto;padding:12px 16px 0}
+  main{max-width:600px;margin:0 auto;padding:12px 16px 16px}
 
   /* 상태 표시 (색 + 아이콘 + 글자) */
-  .st{display:inline-flex;align-items:center;gap:5px;font-weight:800;white-space:nowrap}
+  .st{display:inline-flex;align-items:center;font-weight:800;white-space:nowrap;line-height:1.2}
+  .st svg,.tag svg{margin-right:6px}
   .st.ok{color:var(--ok)} .st.short{color:var(--short)} .st.over{color:var(--over)} .st.counting{color:var(--run)} .st.err,.st.unset,.st.check{color:var(--over)} .st.empty{color:var(--ink3)}
-  .tag{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap}
+  .tag{display:inline-flex;align-items:center;padding:7px 12px 7px 10px;line-height:1.2;border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap}
   .tag.ok{background:var(--ok-bg);color:var(--ok)} .tag.short{background:var(--short-bg);color:var(--short)} .tag.over,.tag.err,.tag.unset,.tag.check{background:var(--over-bg);color:var(--over)} .tag.counting{background:var(--run-bg);color:var(--run)} .tag.empty{background:var(--soft);color:var(--ink2)}
 
   /* 전체 요약 줄 */
@@ -76,9 +80,8 @@
   .overall .nums b{color:var(--ink);font-size:17px}
 
   /* 조 선택 */
-  .rounds{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
-  .rounds::-webkit-scrollbar{display:none}
-  .rchip{flex:none;height:48px;padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--surface);font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .rounds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .rchip{flex:none;height:46px;padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--surface);font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px}
   .rchip.on{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
   .rchip.on .st{color:var(--on-pri)}
   .rchip .st{font-size:14px}
@@ -96,6 +99,7 @@
   .cell .v{font-size:38px;font-weight:800;line-height:1.1;letter-spacing:-0.03em}
   .cell .v small{font-size:16px;font-weight:700;margin-left:2px;color:var(--ink2)}
   .cell.edit .k svg{width:14px;height:14px}
+  .cell.need{background:var(--run-bg)} .cell.need .v{font-size:19px;color:var(--run);margin-top:8px;line-height:1.3}
   .cell.diff.ok{background:var(--ok-bg)} .cell.diff.ok .v{color:var(--ok)}
   .cell.diff.short{background:var(--short-bg)} .cell.diff.short .v{color:var(--short)}
   .cell.diff.over{background:var(--over-bg)} .cell.diff.over .v{color:var(--over)}
@@ -118,8 +122,7 @@
   .warn{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--over-bg);color:var(--over);font-size:15px;font-weight:700;line-height:1.45}
 
   /* 하단 고정 입력판 */
-  .spacer{height:calc(230px + env(safe-area-inset-bottom))}
-  .pad{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9;background:linear-gradient(to top,var(--bg) 88%,transparent);padding:14px 16px 10px}
+  .pad{flex:none;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px 10px}
   .pad-in{max-width:600px;margin:0 auto}
   .pad .row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
   .pad .row .btn{height:54px;font-size:20px}
@@ -137,11 +140,11 @@
   .ev .ty{display:inline-block;margin-top:5px;font-size:14px;font-weight:800}
   .ev .chev{color:var(--ink3)}
   .sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
-  .empty{text-align:center;color:var(--ink2);font-size:16px;font-weight:600;padding:26px 0}
+  .emptymsg{text-align:center;color:var(--ink2);font-size:16px;font-weight:600;padding:26px 0}
   .credit{margin:18px 4px 0;font-size:12.5px;line-height:1.6;color:var(--ink3);text-align:center;word-break:keep-all}
 
   /* 하단 탭 */
-  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabs{flex:none;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   .tabs-in{max-width:600px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr}
   .tab{border:0;background:none;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--ink3);font-size:15px;font-weight:700;position:relative}
   .tab.on{color:var(--ink)} .tab.on svg.i{color:var(--pri)}
@@ -150,7 +153,7 @@
   .cnt{position:absolute;top:8px;left:calc(50% + 10px);min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--soft);color:var(--ink2);font-size:12px;font-weight:800;display:grid;place-items:center}
 
   /* 아래 창 */
-  .overlay{position:fixed;left:0;right:0;top:0;height:var(--vvh);background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+  .overlay{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh);background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
   .sheet{background:var(--surface);width:100%;max-width:600px;max-height:calc(var(--vvh) - 24px);overflow-y:auto;border-radius:20px 20px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
   .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
   .sheet h3{margin:0 0 14px;font-size:20px;font-weight:800;display:flex;align-items:center;gap:8px}
@@ -211,9 +214,8 @@
   .note{font-size:14px;line-height:1.65;color:var(--ink2);margin:16px 4px 0;word-break:keep-all}
   @media (max-height:760px){
     .tap{height:84px;font-size:42px}
-    .pad{padding:10px 16px 8px}
+    .pad{padding:8px 16px 8px}
     .pad .row .btn{height:48px;font-size:18px}
-    .spacer{height:calc(170px + env(safe-area-inset-bottom))}
     .overall{padding:9px 12px;margin-bottom:10px}
     .rounds{margin-bottom:10px} .rchip{height:44px}
     .rcard{padding:12px} .rhead{margin-bottom:10px} .rhead h2{font-size:20px}
@@ -221,12 +223,12 @@
     .rcard .hint{display:none}
     .rfoot{margin-top:10px} .rfoot .btn{height:50px}
   }
-  .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;white-space:nowrap}
+  .toast{position:fixed;left:50%;top:calc(74px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;white-space:nowrap}
   .toast.show{opacity:.96}
 </style>
 </head>
 <body>
-
+<div class="app">
 <div class="top">
   <div class="bar">
     <button class="brand" id="shootBtn" aria-label="사격 정보">
@@ -243,12 +245,11 @@
 <div class="notice hidden" id="installBar"><div><span id="installText"></span><button class="x" id="installX" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></div>
 
 <!-- 탭 1: 집계 -->
-<main id="tabCount">
+<div class="scroll" id="tabCount"><main>
   <button class="overall" id="overall"></button>
   <div class="rounds" id="rounds"></div>
   <section class="rcard" id="rcard"></section>
-  <div class="spacer"></div>
-</main>
+</main></div>
 
 <div class="pad" id="pad">
   <div class="pad-in">
@@ -263,11 +264,11 @@
 </div>
 
 <!-- 탭 2: 사건 기록 -->
-<main id="tabEvents" class="hidden" style="padding-bottom:calc(90px + env(safe-area-inset-bottom))">
+<div class="scroll hidden" id="tabEvents"><main>
   <button class="btn solid wide" id="addEv" style="margin-bottom:12px"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>사건 추가</button>
   <section class="sec" style="padding-top:4px;padding-bottom:4px"><div id="evList"></div></section>
   <p class="credit" id="credit"></p>
-</main>
+</main></div>
 
 <nav class="tabs">
   <div class="tabs-in">
@@ -275,6 +276,7 @@
     <button class="tab" data-tab="events"><svg class="i" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h6"/></svg>사건 기록<span class="cnt hidden" id="evCnt">0</span></button>
   </div>
 </nav>
+</div>
 
 <!-- 이력 -->
 <div class="page hidden" id="histPage">
@@ -438,9 +440,14 @@ function allCalc(sh,treatDone){
     $('rounds').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{cur.curRound=Number(b.dataset.r);save();render()});
     $('addRound').onclick=addRound;
     // 조 카드
-    let h='<div class="rhead"><h2>'+esc(r.name)+'</h2>'+tagHtml(rc.state,roundLabel(rc))+'<button class="gbtn" id="roundSet">'+I.gear+'설정</button></div>';
-    if(rc.state==='empty'||rc.state==='unset'){
-      h+='<div class="setup"><p>'+(rc.state==='unset'?'센 탄피 '+num(r.count)+'발. 불출 탄수를 입력해야 맞는지 확인할 수 있습니다.':'인원과 1인당 탄수를 입력하면<br>불출 탄수가 자동으로 계산됩니다.')+'</p><button class="btn solid wide" id="setupBtn">불출 탄수 입력</button></div>';
+    const noIssue=rc.state==='empty'||rc.state==='unset';
+    let h='<div class="rhead"><h2>'+esc(r.name)+'</h2>'+(noIssue?'<span class="tag empty">불출 입력 전</span>':tagHtml(rc.state,roundLabel(rc)))+'<button class="gbtn" id="roundSet">'+I.gear+'설정</button></div>';
+    if(noIssue){
+      h+='<div class="cells num">'+
+        '<button class="cell need" id="setupBtn"><div class="k">소모</div><div class="v">불출 탄수<br>입력하기</div></button>'+
+        '<button class="cell edit" id="countCell"><div class="k">회수 '+I.pen+'</div><div class="v" id="countV">'+rc.have+'<small>발</small></div></button>'+
+        '<div class="cell"><div class="k">차이</div><div class="v">-</div></div></div>'+
+        '<div class="hint" style="display:block">먼저 세도 됩니다. 불출 탄수를 넣으면 맞는지 바로 확인됩니다.</div>';
     }else{
       const dLabel=rc.state==='counting'?'남음':'차이';
       const dVal=rc.diff==null?'-':rc.state==='counting'?String(rc.remain):signed(rc.diff);
@@ -486,7 +493,6 @@ function allCalc(sh,treatDone){
     const r=blankRound(n);r.per=last.per;r.people=last.people;
     if(num(r.people)&&num(r.per))r.issued=String(num(r.people)*num(r.per));
     cur.rounds.push(r);cur.curRound=r.id;save();render();
-    setTimeout(()=>{const el=$('rounds');el.scrollLeft=el.scrollWidth},0);
     roundSheet(true);
   }
 
@@ -504,7 +510,10 @@ function allCalc(sh,treatDone){
   }
   // 입력칸이 키보드에 가리지 않게
   document.addEventListener('focusin',e=>{if(e.target.matches('.sheet input'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),250)});
-  function setVVH(){const h=window.visualViewport?window.visualViewport.height:window.innerHeight;document.documentElement.style.setProperty('--vvh',h+'px')}
+  function setVVH(){
+    const v=window.visualViewport,h=v?v.height:window.innerHeight,t=v?v.offsetTop:0;
+    document.documentElement.style.setProperty('--vvh',h+'px');document.documentElement.style.setProperty('--vvt',t+'px');
+  }
   if(window.visualViewport){visualViewport.addEventListener('resize',setVVH);visualViewport.addEventListener('scroll',setVVH)}
   setVVH();
 
@@ -613,7 +622,7 @@ function allCalc(sh,treatDone){
   /* ---------- 사건 ---------- */
   function renderEvents(){
     const box=$('evList'),multi=cur.rounds.length>1;
-    if(!cur.events.length){box.innerHTML='<div class="empty">기록된 사건이 없습니다</div>';return}
+    if(!cur.events.length){box.innerHTML='<div class="emptymsg">기록된 사건이 없습니다</div>';return}
     const rn=id=>(cur.rounds.find(x=>x.id===id)||{}).name||'';
     box.innerHTML=cur.events.slice().sort((a,b)=>Number(b.id)-Number(a.id)).map(e=>{
       const t=TYPES[e.type]||TYPES.memo;
@@ -733,7 +742,7 @@ function allCalc(sh,treatDone){
   function renderHist(){
     $('histCount').textContent='총 '+hist.length+'건';
     const box=$('histList');
-    if(!hist.length){box.innerHTML='<div class="empty">저장된 이력이 없습니다</div>';return}
+    if(!hist.length){box.innerHTML='<div class="emptymsg">저장된 이력이 없습니다</div>';return}
     box.innerHTML=hist.map(h=>{
       const rs=h.rounds||[],evs=h.events||[],multi=rs.length>1;
       return '<div class="h-item"><div class="h-top"><div style="min-width:0"><div class="h-title">'+esc(h.title||'사격명 미입력')+'</div><div class="h-date">'+esc([h.date,h.ammo,multi?rs.length+'개 조':''].filter(Boolean).join(' · '))+'</div></div>'+tagHtml(hState(h),h.label)+'</div>'+
@@ -785,7 +794,7 @@ function allCalc(sh,treatDone){
     $('tabCount').classList.toggle('hidden',t!=='count');$('pad').classList.toggle('hidden',t!=='count');
     $('tabEvents').classList.toggle('hidden',t!=='events');
     document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-    window.scrollTo(0,0);keepAwake();
+    $('tabCount').scrollTop=0;$('tabEvents').scrollTop=0;keepAwake();
   }
   document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   const THEMES=['light','dark','red'],THEME_NAME={light:'주간 모드',dark:'야간 모드',red:'적색 모드 (야간사격)'},THEME_COLOR={light:'#ffffff',dark:'#171b18',red:'#0b0000'};
