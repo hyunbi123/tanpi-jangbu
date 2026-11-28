@@ -30,7 +30,7 @@
   }
   /* 야간사격용 적색 모드: 붉은 빛만 사용해 눈부심을 줄임 */
   [data-theme="red"]{
-    --bg:#000; --surface:#0b0000; --field:#060000; --soft:#160303; --ink:#e0301f; --ink2:#b8261a; --ink3:#9a2016; --line:#2a0805;
+    --bg:#000; --surface:#0b0000; --field:#060000; --soft:#160303; --ink:#ff4433; --ink2:#ff2a1a; --ink3:#f01e10; --line:#3a0a06;
     --pri:#5a0d07; --pri-press:#420904; --pri-soft:#1c0402; --on-pri:#ff4a33;
     --ok:#e0301f; --ok-bg:#160303; --short:#ff4a33; --short-bg:#260502; --over:#ff4a33; --over-bg:#260502; --run:#c42a1c; --run-bg:#160303;
     --c-plus:#e0301f; --c-minus:#e0301f; --c-extra:#e0301f; --c-lostShort:#ff4a33; --c-lostDone:#e0301f; --c-memo:#9a2016;
@@ -104,6 +104,7 @@
   .cell.diff.short{background:var(--short-bg)} .cell.diff.short .v{color:var(--short)}
   .cell.diff.over{background:var(--over-bg)} .cell.diff.over .v{color:var(--over)}
   .cell.diff.counting{background:var(--run-bg)} .cell.diff.counting .v{color:var(--run)}
+  .cell .v.n4{font-size:30px} .cell .v.n5{font-size:23px}
   @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
   .pop{animation:pop .18s ease-out}
   .rfoot{display:flex;gap:8px;margin-top:12px}
@@ -111,6 +112,9 @@
   .btn:active{background:var(--pri-soft)}
   .btn.solid{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
   .btn.solid:active{background:var(--pri-press)}
+  .btn.reset{flex:none;width:96px;font-size:16px;color:var(--ink2)}
+  .btn.reset.wait{width:auto;flex:1;border-color:var(--short);color:var(--short);background:var(--short-bg);opacity:.75}
+  .btn.reset.armed{width:auto;flex:1;border-color:var(--short);background:var(--short);color:#fff;opacity:1}
   .btn.okb{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
   .btn.danger{background:var(--short);border-color:var(--short);color:#fff}
   .btn.ghost{background:none}
@@ -428,6 +432,7 @@ function allCalc(sh,treatDone){
 
   /* ---------- 집계 화면 ---------- */
   function render(){
+    armTimers.forEach(clearTimeout);armTimers=[];
     const t=allCalc(cur,false),r=curR(),rc=roundCalc(r,cur.events,false),multi=cur.rounds.length>1;
     $('subLine').innerHTML=esc(cur.title||'사격 정보 입력')+I.chev.replace('class="i"','class="i s"');
     // 전체 요약
@@ -447,7 +452,8 @@ function allCalc(sh,treatDone){
         '<button class="cell need" id="setupBtn"><div class="k">소모</div><div class="v">불출 탄수<br>입력하기</div></button>'+
         '<button class="cell edit" id="countCell"><div class="k">회수 '+I.pen+'</div><div class="v" id="countV">'+rc.have+'<small>발</small></div></button>'+
         '<div class="cell"><div class="k">차이</div><div class="v">-</div></div></div>'+
-        '<div class="hint" style="display:block">먼저 세도 됩니다. 불출 탄수를 넣으면 맞는지 바로 확인됩니다.</div>';
+        '<div class="hint" style="display:block">먼저 세도 됩니다. 불출 탄수를 넣으면 맞는지 바로 확인됩니다.</div>'+
+        (num(r.count)?'<div class="rfoot"><button class="btn reset" id="resetBtn">초기화</button></div>':'');
     }else{
       const dLabel=rc.state==='counting'?'남음':'차이';
       const dVal=rc.diff==null?'-':rc.state==='counting'?String(rc.remain):signed(rc.diff);
@@ -457,14 +463,17 @@ function allCalc(sh,treatDone){
         '<div class="cell diff '+rc.state+'"><div class="k">'+dLabel+'</div><div class="v">'+dVal+'<small>발</small></div></div></div>';
       if(rc.state==='err')h+='<div class="warn">잔탄 반납과 불발탄의 합이 불출 탄수보다 많습니다. 설정에서 확인해 주세요.</div>';
       if(rc.s.plus||rc.s.minus||rc.s.extra||rc.s.lostDone)h+='<div class="hint">사건 기록이 반영된 숫자입니다. (직접 센 탄피 '+num(r.count)+'발)</div>';
-      h+='<div class="rfoot">'+(r.done
+      h+='<div class="rfoot"><button class="btn reset" id="resetBtn">초기화</button>'+(r.done
         ?'<button class="btn okb flex1" id="doneBtn">'+I.ok+'확인 완료 · 다시 세기</button>'
         :'<button class="btn flex1" id="doneBtn">'+I.ok+'이 조 확인 완료</button>')+'</div>';
     }
-    $('rcard').innerHTML=h;
+    $('rcard').innerHTML=h;fitNums();
     $('roundSet').onclick=()=>roundSheet();
     if($('setupBtn'))$('setupBtn').onclick=()=>roundSheet();
     if($('countCell'))$('countCell').onclick=countSheet;
+    if($('resetBtn'))armButton($('resetBtn'),'초기화',()=>{
+      const before=num(r.count);r.count=0;r.log=[];r.done=false;save();render();bump();toast(r.name+' 센 탄피 '+before+'발 → 0발로 초기화');
+    });
     if($('doneBtn'))$('doneBtn').onclick=()=>{
       r.done=!r.done;save();render();
       if(r.done){const c=roundCalc(r,cur.events,false);toast(r.name+' '+roundLabel(c))}
@@ -473,6 +482,25 @@ function allCalc(sh,treatDone){
     const n=cur.events.length;$('evCnt').textContent=n;$('evCnt').classList.toggle('hidden',!n);
     renderEvents();
   }
+  let armTimers=[];
+  function armButton(btn,label,onConfirm){
+    const reset=()=>{armTimers.forEach(clearTimeout);armTimers=[];btn.classList.remove('wait','armed');btn.disabled=false;btn.textContent=label;btn.dataset.st=''};
+    reset();
+    btn.onclick=()=>{
+      if(btn.dataset.st==='armed'){reset();onConfirm();return}
+      if(btn.dataset.st==='wait')return;
+      btn.dataset.st='wait';btn.classList.add('wait');btn.disabled=true;
+      let n=3;btn.textContent=n+'초 뒤 한 번 더 누르세요';
+      for(let i=1;i<=3;i++)armTimers.push(setTimeout(()=>{
+        n=3-i;
+        if(n>0){btn.textContent=n+'초 뒤 한 번 더 누르세요';return}
+        btn.dataset.st='armed';btn.classList.remove('wait');btn.classList.add('armed');btn.disabled=false;btn.textContent='한 번 더 누르면 '+label;
+        armTimers.push(setTimeout(reset,5000)); // 5초 안에 안 누르면 취소
+      },i*1000));
+    };
+  }
+  // 숫자 자릿수에 따라 글씨 크기 조절
+  const fitNums=()=>document.querySelectorAll('#rcard .cell .v').forEach(v=>{const d=(v.firstChild&&v.firstChild.nodeType===3?v.firstChild.textContent:'').replace(/[^0-9]/g,'').length;v.classList.toggle('n4',d===4);v.classList.toggle('n5',d>=5)});
   function bump(){const v=$('countV');if(!v)return;v.classList.remove('pop');void v.offsetWidth;v.classList.add('pop')}
   function add(n){
     const r=curR();
@@ -610,11 +638,12 @@ function allCalc(sh,treatDone){
     row('회수 탄피',t.have+'발','tot');
     h+='<div class="shead">계산 내역</div><table class="ledger num">'+L.join('')+'</table>';
     h+='<div class="grid g2" style="margin-top:18px"><button class="btn" id="oRep">'+I.copy+'보고문</button><button class="btn solid" id="oSave">저장 후 새 사격</button></div>'+
-       '<button class="btn ghost wide" id="oReset" style="margin-top:8px;color:var(--short);font-size:16px">저장하지 않고 지우기</button>';
+       '<button class="btn reset wide" id="oReset" style="margin-top:8px;width:100%">전체 초기화</button>'+
+       '<div class="hint" style="display:block;text-align:center">저장하지 않은 모든 조와 사건 기록이 지워집니다.</div>';
     sheet(h,(root,close)=>{
       root.querySelector('#oRep').onclick=()=>{close();reportSheet(report(snapshot(cur)))};
       root.querySelector('#oSave').onclick=()=>{close();saveShoot()};
-      root.querySelector('#oReset').onclick=()=>{close();confirmSheet('지금 사격 지우기','저장하지 않은 입력값과 사건 기록이 모두 지워집니다.','지우기',()=>{cur=blankShoot();save();render();toast('지웠습니다')})};
+      armButton(root.querySelector('#oReset'),'전체 초기화',()=>{close();cur=blankShoot();save();render();toast('전체 초기화했습니다')});
     });
   }
   $('overall').onclick=overviewSheet;
@@ -835,10 +864,15 @@ function allCalc(sh,treatDone){
   if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
     navigator.serviceWorker.register('sw.js').then(reg=>{
       const showUpdate=w=>{$('updateBar').classList.remove('hidden');$('updateBtn').onclick=()=>{wantReload=true;w.postMessage('skipWaiting')}};
+      // 새 버전이 언제 발견되든 놓치지 않도록: 이미 대기 중 / 설치 중 / 앞으로 발견 세 경우 모두 확인
+      const track=w=>{
+        if(!w)return;
+        const done=()=>{if(navigator.serviceWorker.controller)showUpdate(w);else{$('offlineState').textContent='오프라인 사용: 준비 완료';toast('이제 인터넷 없이 사용할 수 있습니다')}};
+        if(w.state==='installed')done();else w.addEventListener('statechange',()=>{if(w.state==='installed')done()});
+      };
       if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
-      reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{
-        if(w.state==='installed'){if(navigator.serviceWorker.controller)showUpdate(w);else{$('offlineState').textContent='오프라인 사용: 준비 완료';toast('이제 인터넷 없이 사용할 수 있습니다')}}
-      })});
+      track(reg.installing);
+      reg.addEventListener('updatefound',()=>track(reg.installing));
       reg.update().catch(()=>{});
     }).catch(()=>{$('offlineState').textContent='오프라인 사용: 준비 실패 (인터넷 연결 후 다시 열어 주세요)'});
     // '적용'을 눌렀을 때만 새로 고침 (처음 설치할 때는 새로 고치지 않음)
