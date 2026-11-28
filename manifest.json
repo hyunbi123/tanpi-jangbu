@@ -33,5 +33,16 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "/tanpi-jangbu/",
+  "description": "인터넷 없이 쓰는 사격 탄피 집계 앱. 조별로 탄피를 세고 분실·추가 불출 등 사건을 기록해 결과와 보고문을 만듭니다.",
+  "categories": [
+    "utilities",
+    "productivity"
+  ],
+  "dir": "ltr",
+  "display_override": [
+    "standalone"
+  ],
+  "prefer_related_applications": false
 }
